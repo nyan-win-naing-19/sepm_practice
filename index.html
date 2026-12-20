@@ -1,19 +1,10 @@
 <!doctype html>
-<html lang="my" data-theme="dark">
+<html lang="my">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#17235A">
   <title>SEPM Study Notes</title>
-  <script>
-    try {
-      if (localStorage.getItem('sepm-study-theme') === 'light') {
-        document.documentElement.dataset.theme = 'light';
-      }
-    } catch {
-      // Dark mode remains available when browser storage is blocked.
-    }
-  </script>
   <link rel="stylesheet" href="study.css">
   <script src="study.js" defer></script>
 </head>
@@ -25,17 +16,11 @@
         <span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h5.5A3.5 3.5 0 0 1 12 8v12a5 5 0 0 0-4-2H3zm18 0h-5.5A3.5 3.5 0 0 0 12 8v12a5 5 0 0 1 4-2h5z"/></svg></span>
         <span>SEPM <strong>Study Notes</strong></span>
       </a>
-      <div class="header-tools">
-        <form class="search" role="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>
-          <input id="search" type="search" aria-label="စာထဲတွင် ရှာရန်" placeholder="မေးခွန်း၊ keyword ရှာရန်" autocomplete="off">
-          <kbd aria-hidden="true">/</kbd>
-        </form>
-        <button type="button" class="theme-toggle" id="theme-toggle" lang="en">
-          <span class="switch-to-light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light mode</span>
-          <span class="switch-to-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A9 9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg>Dark mode</span>
-        </button>
-      </div>
+      <form class="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>
+        <input id="search" type="search" aria-label="စာထဲတွင် ရှာရန်" placeholder="မေးခွန်း၊ keyword ရှာရန်" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
     </div>
   </header>
   <div class="layout">

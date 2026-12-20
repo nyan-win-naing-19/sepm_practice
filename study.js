@@ -14,17 +14,6 @@ const progress = byId('progress');
 const storageKey = 'sepm-study-reviewed-v1';
 const collections = {mock: 'Mock Test', exam: 'Exam Infos', lecture: 'Lectures'};
 
-byId('theme-toggle').addEventListener('click', () => {
-  const root = document.documentElement;
-  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = theme;
-  try {
-    localStorage.setItem('sepm-study-theme', theme);
-  } catch {
-    // The toggle still works for the current visit.
-  }
-});
-
 const notes = catalog.flatMap(group => group.entries.map(part => {
   const template = byId('note-' + part.id);
   return {...part, group, template, searchText: normalise(template.content.textContent)};
