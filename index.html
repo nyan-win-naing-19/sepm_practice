@@ -6,58 +6,66 @@
   <meta name="theme-color" content="#101215">
   <title>SEPM Study Notes</title>
   <link rel="stylesheet" href="study.css">
+  <script src="translations.js" defer></script>
   <script src="study.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#lesson" data-skip>စာအုပ်စုဆီ သွားရန်</a>
+  <a class="skip" href="#lesson" data-skip data-copy="skip">စာအုပ်စုဆီ သွားရန်</a>
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="#mock-q1" lang="en">
         <span class="brand-logo"><img src="sources/mclaren-logo.png" width="1205" height="980" alt="McLaren"></span>
         <span class="brand-tagline">Mc Laren is the best</span>
       </a>
-      <form class="search" role="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>
-        <input id="search" type="search" aria-label="စာထဲတွင် ရှာရန်" placeholder="မေးခွန်း၊ keyword ရှာရန်" autocomplete="off">
-        <kbd aria-hidden="true">/</kbd>
-      </form>
+      <div class="header-tools">
+        <form class="search" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>
+          <input id="search" type="search" aria-label="စာထဲတွင် ရှာရန်" placeholder="မေးခွန်း၊ keyword ရှာရန်" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+        <div id="study-language" class="language-flags" role="group" aria-label="ဘာသာစကား">
+          <button type="button" data-language="my" lang="my" aria-label="မြန်မာ" title="မြန်မာ" aria-pressed="true"><span aria-hidden="true">🇲🇲</span></button>
+          <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false"><span aria-hidden="true">🇬🇧</span></button>
+          <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="false"><span aria-hidden="true">🇻🇳</span></button>
+        </div>
+      </div>
     </div>
   </header>
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-top">
-        <nav class="collections" aria-label="စာအုပ်စုများ">
-          <a href="#mock-q1" data-collection="mock" lang="en">Mock Test</a>
-          <a href="#exam-q1a" data-collection="exam" lang="en">Exam Infos</a>
-          <a href="#exam-quick-review" data-collection="lecture" lang="en">Lectures</a>
+        <nav class="collections" aria-label="စာအုပ်စုများ" data-copy-label="collections">
+          <a href="#mock-q1" data-collection="mock">Mock Test</a>
+          <a href="#exam-q1a" data-collection="exam">Exam Infos</a>
+          <a href="#exam-quick-review" data-collection="lecture">Lectures</a>
         </nav>
         <div class="progress">
-          <span>ပြန်ကြည့်ပြီးသောအပိုင်း</span>
+          <span data-copy="progress">ပြန်ကြည့်ပြီးသောအပိုင်း</span>
           <span id="progress-label"></span>
-          <progress id="progress" value="0" aria-label="ပြန်ကြည့်ပြီးသောအပိုင်း"></progress>
+          <progress id="progress" value="0" aria-label="ပြန်ကြည့်ပြီးသောအပိုင်း" data-copy-label="progress"></progress>
         </div>
       </div>
       <details class="index" open>
-        <summary>မေးခွန်းများ</summary>
-        <nav id="question-list" aria-label="မေးခွန်းများ"></nav>
+        <summary data-copy="index">မေးခွန်းများ</summary>
+        <nav id="question-list" aria-label="မေးခွန်းများ" data-copy-label="index"></nav>
       </details>
     </aside>
     <main id="lesson" tabindex="-1">
-      <section id="reader" aria-label="Study notes">
+      <section id="reader" aria-label="Study notes" data-copy-label="reader">
         <header class="reader-header">
-          <div class="context"><span id="breadcrumb"></span><a id="source" target="_blank" rel="noopener">မူရင်းဖိုင် ↗</a></div>
+          <div class="context"><span id="breadcrumb"></span><a id="source" target="_blank" rel="noopener" data-copy="source">မူရင်းဖိုင် ↗</a></div>
           <h1 id="group-title"></h1>
-          <nav class="parts" id="part-list" aria-label="မေးခွန်းခွဲများ"></nav>
+          <nav class="parts" id="part-list" aria-label="မေးခွန်းခွဲများ" data-copy-label="parts"></nav>
         </header>
         <article class="paper" id="answer"></article>
         <footer class="controls">
-          <a id="previous">← ရှေ့အပိုင်း</a>
+          <a id="previous" data-copy="previous">← ရှေ့အပိုင်း</a>
           <button type="button" id="complete" aria-pressed="false">ဖတ်ပြီးကြောင်း မှတ်ရန်</button>
-          <a id="next">နောက်အပိုင်း →</a>
+          <a id="next" data-copy="next">နောက်အပိုင်း →</a>
         </footer>
       </section>
       <section id="search-results" class="paper search-results" hidden>
-        <h1>ရှာဖွေမှုရလဒ်</h1>
+        <h1 data-copy="searchResults">ရှာဖွေမှုရလဒ်</h1>
         <p id="result-count" role="status"></p>
         <div id="results"></div>
       </section>

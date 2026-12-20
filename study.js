@@ -11,12 +11,62 @@ const search = byId('search');
 const resultPanel = byId('search-results');
 const complete = byId('complete');
 const progress = byId('progress');
+const languagePicker = byId('study-language');
 const storageKey = 'sepm-study-reviewed-v1';
-const collections = {mock: 'Mock Test', exam: 'Exam Infos', lecture: 'Lectures'};
+const languageKey = 'sepm-study-language';
+const interfaceCopy = {
+  my: {
+    mock:'Mock Test', exam:'Exam Infos', lecture:'Lectures', skip:'စာအုပ်စုဆီ သွားရန်',
+    collections:'စာအုပ်စုများ', progress:'ပြန်ကြည့်ပြီးသောအပိုင်း', index:'မေးခွန်းများ',
+    reader:'စာဖတ်ရန်', source:'မူရင်းဖိုင် ↗', parts:'မေးခွန်းခွဲများ',
+    previous:'← ရှေ့အပိုင်း', next:'နောက်အပိုင်း →', searchResults:'ရှာဖွေမှုရလဒ်',
+    searchLabel:'စာထဲတွင် ရှာရန်', placeholder:'မေးခွန်း၊ keyword ရှာရန်', language:'ဘာသာစကား',
+    review:'Review', week:'Week', question:'Question', mark:'ဖတ်ပြီးကြောင်း မှတ်ရန်', done:'✓ ဖတ်ပြီး',
+    noResults:'ကိုက်ညီတဲ့ အပိုင်း မတွေ့ပါ။', results:n => n + ' ခု တွေ့တယ်'
+  },
+  en: {
+    mock:'Mock Test', exam:'Exam Info', lecture:'Lectures', skip:'Skip to the study note',
+    collections:'Study collections', progress:'Notes reviewed', index:'Contents',
+    reader:'Study notes', source:'Original source ↗', parts:'Sections',
+    previous:'← Previous', next:'Next →', searchResults:'Search results',
+    searchLabel:'Search study notes', placeholder:'Search study notes', language:'Language',
+    review:'Review', week:'Week', question:'Question', mark:'Mark as reviewed', done:'✓ Reviewed',
+    noResults:'No matching notes.', results:n => n + (n === 1 ? ' result' : ' results')
+  },
+  vi: {
+    mock:'Đề thử', exam:'Thông tin thi', lecture:'Bài giảng', skip:'Chuyển đến nội dung học',
+    collections:'Nhóm tài liệu', progress:'Mục đã ôn', index:'Mục lục',
+    reader:'Ghi chú ôn tập', source:'Tài liệu gốc ↗', parts:'Các phần',
+    previous:'← Phần trước', next:'Phần sau →', searchResults:'Kết quả tìm kiếm',
+    searchLabel:'Tìm trong ghi chú', placeholder:'Tìm trong ghi chú', language:'Ngôn ngữ',
+    review:'Ôn tập', week:'Tuần', question:'Câu',
+    mark:'Đánh dấu đã ôn', done:'✓ Đã ôn',
+    noResults:'Không tìm thấy ghi chú phù hợp.', results:n => n + ' kết quả'
+  }
+};
+const vietnameseGroupTitles = {
+  mock: ['Bảo tàng mở cửa lại', 'Biểu đồ burndown', 'Đặt lớp FitZone', 'Phòng khám Lotus', 'Khám từ xa ở nông thôn'],
+  exam: ['Phương pháp phát triển', 'Đường găng và thời lượng', 'Giám sát và kiểm soát dự án', 'Độ dự trữ và tiến độ', 'Chuẩn bị demo công khai'],
+  lecture: ['Ôn thi nhanh', 'Nhập môn quản lý dự án', 'Khởi tạo và tính khả thi', 'Lập kế hoạch dự án', 'User story, backlog và ước lượng', 'Burndown và lập kế hoạch Agile', 'Theo dõi tiến độ', 'Quản lý thay đổi và rủi ro']
+};
+const exerciseCopy = {
+  en: {correct:'Correct', incorrect:'Try again', empty:'Enter an answer', result:(n, total) =>
+    n === total ? 'All ' + n + ' answers are correct.' : n + ' of ' + total + ' answers are correct.'},
+  vi: {correct:'Đúng', incorrect:'Thử lại', empty:'Hãy nhập đáp án', result:(n, total) =>
+    n === total ? 'Bạn trả lời đúng cả ' + n + ' câu.' : 'Bạn trả lời đúng ' + n + '/' + total + ' câu.'}
+};
+
+let language = 'my';
+try {
+  const savedLanguage = localStorage.getItem(languageKey);
+  if (Object.hasOwn(interfaceCopy, savedLanguage)) language = savedLanguage;
+} catch {
+  // Language selection works for the current visit without browser storage.
+}
 
 const notes = catalog.flatMap(group => group.entries.map(part => {
   const template = byId('note-' + part.id);
-  return {...part, group, template, searchText: normalise(template.content.textContent)};
+  return {...part, group, template};
 }));
 const noteById = new Map(notes.map(note => [note.id, note]));
 let active;
@@ -30,7 +80,47 @@ try {
 }
 
 function normalise(value) {
-  return value.normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  let text = value.normalize('NFC').toLocaleLowerCase();
+  if (language === 'vi') text = text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+function copy() {
+  return interfaceCopy[language];
+}
+
+function edition(note) {
+  return language === 'my' ? null : noteEditions[note.id]?.[language];
+}
+
+function groupTitle(group) {
+  if (language !== 'vi') return group.title;
+  const index = group.mode === 'lecture' ? group.number : group.number - 1;
+  return vietnameseGroupTitles[group.mode][index];
+}
+
+function partLabel(part) {
+  if (language !== 'vi') return part.label;
+  const labels = {
+    Scenario:'Tình huống', Numbers:'Numbers trên Mac', 'Scope creep':'Scope creep',
+    'Earlier example':'Ví dụ trước', 'Summary & formulas':'Tóm tắt và công thức',
+    'Lecture notes':'Ghi chú bài giảng', 'Burndown exercise':'Bài tập burndown'
+  };
+  const numbered = /^(\d+) · /.exec(part.label);
+  return numbered ? numbered[1] + ' · ' + (edition(part)?.title ?? part.title) : labels[part.label] ?? part.label;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  const text = copy();
+  languagePicker.setAttribute('aria-label', text.language);
+  for (const button of languagePicker.querySelectorAll('[data-language]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
+  search.setAttribute('aria-label', text.searchLabel);
+  search.setAttribute('placeholder', text.placeholder);
+  for (const el of document.querySelectorAll('[data-copy]')) el.textContent = text[el.dataset.copy];
+  for (const el of document.querySelectorAll('[data-copy-label]')) el.setAttribute('aria-label', text[el.dataset.copyLabel]);
 }
 
 function link(label, id) {
@@ -41,9 +131,11 @@ function link(label, id) {
 }
 
 function groupLabel(group, short = false) {
-  if (group.number === 0) return short ? '★' : 'Review';
-  if (group.mode === 'lecture') return (short ? 'W' : 'Week ') + group.number;
-  return (short ? 'Q' : 'Question ') + group.number;
+  const text = copy();
+  if (group.number === 0) return short ? '★' : text.review;
+  const lecture = group.mode === 'lecture';
+  const prefix = short ? (language === 'vi' ? (lecture ? 'T' : 'C') : (lecture ? 'W' : 'Q')) : (lecture ? text.week : text.question) + ' ';
+  return prefix + group.number;
 }
 
 function resolveNote() {
@@ -69,7 +161,7 @@ function renderProgress() {
 
   const done = reviewed.has(active.id);
   complete.setAttribute('aria-pressed', String(done));
-  complete.textContent = done ? '✓ ဖတ်ပြီး' : 'ဖတ်ပြီးကြောင်း မှတ်ရန်';
+  complete.textContent = done ? copy().done : copy().mark;
 
   for (const item of partList.querySelectorAll('a')) {
     item.textContent = (reviewed.has(item.dataset.id) ? '✓ ' : '') + item.dataset.label;
@@ -82,13 +174,17 @@ function renderNote(moveFocus = false) {
   search.value = '';
   reader.hidden = false;
   resultPanel.hidden = true;
-  byId('breadcrumb').textContent = collections[group.mode] + ' / ' + groupLabel(group);
-  byId('group-title').textContent = group.title;
+  byId('breadcrumb').textContent = copy()[group.mode] + ' / ' + groupLabel(group);
+  byId('group-title').textContent = groupTitle(group);
   byId('source').href = 'sources/' + encodeURIComponent(group.source);
-  article.replaceChildren(active.template.content.cloneNode(true));
-  document.title = active.title + ' · SEPM Study Notes';
+  const translated = edition(active);
+  article.lang = translated ? language : 'my';
+  if (translated) article.innerHTML = translated.html;
+  else article.replaceChildren(active.template.content.cloneNode(true));
+  document.title = (translated?.title ?? active.title) + ' · SEPM Study Notes';
 
   for (const item of document.querySelectorAll('[data-collection]')) {
+    item.textContent = copy()[item.dataset.collection];
     item.toggleAttribute('aria-current', item.dataset.collection === group.mode);
     if (item.hasAttribute('aria-current')) item.setAttribute('aria-current', 'true');
   }
@@ -99,17 +195,18 @@ function renderNote(moveFocus = false) {
     number.className = 'q-number';
     number.textContent = groupLabel(item, true);
     const title = document.createElement('span');
-    title.textContent = item.title;
+    title.textContent = groupTitle(item);
     itemLink.append(number, title);
     if (item === group) itemLink.setAttribute('aria-current', 'true');
     return itemLink;
   }));
 
   partList.replaceChildren(...group.entries.map(part => {
-    const itemLink = link(part.label, part.id);
+    const label = partLabel(part);
+    const itemLink = link(label, part.id);
     itemLink.dataset.id = part.id;
-    itemLink.dataset.label = part.label;
-    itemLink.title = part.title;
+    itemLink.dataset.label = label;
+    itemLink.title = edition(part)?.title ?? part.title;
     if (part.id === active.id) itemLink.setAttribute('aria-current', 'page');
     return itemLink;
   }));
@@ -138,17 +235,19 @@ function renderSearch() {
 
   const words = query.split(' ');
   const matches = notes.filter(note => {
-    const context = normalise(collections[note.group.mode] + ' ' + note.group.title + ' ' + note.id + ' ' + note.title);
-    return words.every(word => context.includes(word) || note.searchText.includes(word));
+    const translated = edition(note);
+    const context = normalise(copy()[note.group.mode] + ' ' + groupTitle(note.group) + ' ' + note.id + ' ' + (translated?.title ?? note.title));
+    const body = normalise(translated?.searchText ?? note.template.content.textContent);
+    return words.every(word => context.includes(word) || body.includes(word));
   });
-  byId('result-count').textContent = matches.length ? matches.length + ' ခု တွေ့တယ်' : 'ကိုက်ညီတဲ့ အပိုင်း မတွေ့ပါ။';
+  byId('result-count').textContent = matches.length ? copy().results(matches.length) : copy().noResults;
   byId('results').replaceChildren(...matches.map(note => {
     const item = link('', note.id);
     item.className = 'results-item';
     const path = document.createElement('span');
-    path.textContent = collections[note.group.mode] + ' · ' + groupLabel(note.group, true) + ' · ' + note.label;
+    path.textContent = copy()[note.group.mode] + ' · ' + groupLabel(note.group, true) + ' · ' + partLabel(note);
     const title = document.createElement('strong');
-    title.textContent = note.title;
+    title.textContent = edition(note)?.title ?? note.title;
     item.append(path, title);
     return item;
   }));
@@ -169,20 +268,19 @@ article.addEventListener('submit', event => {
   if (form.id !== 'burndown-exercise') return;
   event.preventDefault();
 
+  const text = exerciseCopy[language === 'vi' ? 'vi' : 'en'];
   const fields = form.querySelectorAll('[data-answer]');
   let correct = 0;
   for (const field of fields) {
     const isCorrect = field.value === field.dataset.answer;
     const feedback = byId(field.getAttribute('aria-describedby'));
     field.setAttribute('aria-invalid', String(!isCorrect));
-    feedback.textContent = isCorrect ? 'Correct' : field.value ? 'Try again' : 'Enter an answer';
+    feedback.textContent = isCorrect ? text.correct : field.value ? text.incorrect : text.empty;
     if (isCorrect) correct++;
   }
 
   const result = form.querySelector('.exercise-result');
-  result.textContent = correct === fields.length
-    ? 'All ' + correct + ' answers are correct.'
-    : correct + ' of ' + fields.length + ' answers are correct.';
+  result.textContent = text.result(correct, fields.length);
 });
 
 article.addEventListener('reset', event => {
@@ -193,6 +291,24 @@ article.addEventListener('reset', event => {
     byId(field.getAttribute('aria-describedby')).textContent = '';
   }
   form.querySelector('.exercise-result').textContent = '';
+});
+
+languagePicker.addEventListener('click', event => {
+  const button = event.target.closest('[data-language]');
+  if (!button || button.dataset.language === language) return;
+  language = button.dataset.language;
+  try {
+    localStorage.setItem(languageKey, language);
+  } catch {
+    // The language remains active for the current visit.
+  }
+  const query = search.value;
+  applyLanguage();
+  renderNote();
+  if (query) {
+    search.value = query;
+    renderSearch();
+  }
 });
 
 search.addEventListener('input', renderSearch);
@@ -223,4 +339,5 @@ document.addEventListener('click', event => {
 });
 if (matchMedia('(max-width: 810px)').matches) document.querySelector('.index').open = false;
 window.addEventListener('hashchange', () => renderNote(true));
+applyLanguage();
 renderNote();
