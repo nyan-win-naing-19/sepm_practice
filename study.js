@@ -138,6 +138,27 @@ function groupLabel(group, short = false) {
   return prefix + group.number;
 }
 
+function highlightFormulas() {
+  for (const code of article.querySelectorAll(':not(pre) > code')) {
+    const formula = code.textContent;
+    if (!/[=+−×÷^]/.test(formula)) continue;
+    const tokens = formula.matchAll(/\b(?:max|min|ceil)\b|\p{Nd}+(?:[.,]\p{Nd}+)?%?|[=+−×÷^]/gu);
+    const children = [];
+    let position = 0;
+    for (const token of tokens) {
+      children.push(formula.slice(position, token.index));
+      const span = document.createElement('span');
+      span.className = /^\p{Nd}/u.test(token[0]) ? 'formula-number'
+        : /^[a-z]/.test(token[0]) ? 'formula-function' : 'formula-operator';
+      span.textContent = token[0];
+      children.push(span);
+      position = token.index + token[0].length;
+    }
+    children.push(formula.slice(position));
+    code.replaceChildren(...children);
+  }
+}
+
 function resolveNote() {
   const id = location.hash.slice(1);
   const exact = noteById.get(id);
@@ -181,7 +202,8 @@ function renderNote(moveFocus = false) {
   article.lang = translated ? language : 'my';
   if (translated) article.innerHTML = translated.html;
   else article.replaceChildren(active.template.content.cloneNode(true));
-  document.title = (translated?.title ?? active.title) + ' · SEPM Study Notes';
+  highlightFormulas();
+  document.title = (translated?.title ?? active.title) + ' · SEPM Exam Review';
 
   for (const item of document.querySelectorAll('[data-collection]')) {
     item.textContent = copy()[item.dataset.collection];
